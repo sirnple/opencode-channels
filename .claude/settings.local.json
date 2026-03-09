@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Read(C:\\Users\\57864\\.config\\opencode\\plugins/**)",
+      "Bash(node:*)",
+      "Read(C:\\Users\\57864/**)",
+      "Read(C:\\Users\\57864\\.config\\opencode/**)",
+      "Read(C:\\Users\\57864\\.config\\opencode\\plugins/**)",
+      "Read(C:\\Users\\57864\\.config\\opencode/**)",
+      "Read(C:\\Users\\57864\\.config\\opencode/**)",
+      "Read(C:\\Users\\57864\\.config\\opencode/**)",
+      "Bash(npm link:*)",
+      "Read(C:\\Users\\57864\\.config\\opencode/**)",
+      "WebSearch",
+      "Bash(ls:*)",
+      "Bash(tail:*)",
+      "Read(C:\\Users\\57864\\.local\\share\\opencode\\log/**)",
+      "Bash(cat:*)",
+      "Bash(dir:*)",
+      "Bash(find:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

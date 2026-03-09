@@ -1,0 +1,30 @@
+{
+  "$schema": "./schema.json",
+  "napcat": {
+    "websocketUrl": "ws://127.0.0.1:3001",
+    "httpUrl": "http://127.0.0.1:3000",
+    "accessToken": "",
+    "reconnectInterval": 5000,
+    "maxReconnectAttempts": 10
+  },
+  "opencode": {
+    "defaultSession": null,
+    "sessionPrefix": "qq-notify"
+  },
+  "qq": {
+    "allowedUsers": [],
+    "allowedGroups": [],
+    "adminUsers": [],
+    "enableWhitelist": true
+  },
+  "message": {
+    "commandPrefix": "/opencode",
+    "maxMessageLength": 4500,
+    "splitMessage": true
+  },
+  "notification": {
+    "onComplete": true,
+    "onError": true,
+    "onTool": false
+  }
+}

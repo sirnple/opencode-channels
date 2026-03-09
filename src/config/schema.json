@@ -1,0 +1,131 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["napcat", "qq", "message"],
+  "properties": {
+    "napcat": {
+      "type": "object",
+      "required": ["websocketUrl", "httpUrl"],
+      "properties": {
+        "websocketUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "NapCat WebSocket server URL"
+        },
+        "httpUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "NapCat HTTP API URL"
+        },
+        "accessToken": {
+          "type": "string",
+          "description": "Access token for authentication"
+        },
+        "reconnectInterval": {
+          "type": "number",
+          "minimum": 1000,
+          "default": 5000,
+          "description": "Base reconnection interval in milliseconds"
+        },
+        "maxReconnectAttempts": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10,
+          "description": "Maximum reconnection attempts"
+        }
+      }
+    },
+    "opencode": {
+      "type": "object",
+      "properties": {
+        "defaultSession": {
+          "type": ["string", "null"],
+          "description": "Default OpenCode session ID"
+        },
+        "sessionPrefix": {
+          "type": "string",
+          "default": "qq-notify",
+          "description": "Prefix for QQ session IDs"
+        }
+      }
+    },
+    "qq": {
+      "type": "object",
+      "required": ["enableWhitelist"],
+      "properties": {
+        "allowedUsers": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "default": [],
+          "description": "Allowed QQ user IDs (whitelist)"
+        },
+        "allowedGroups": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "default": [],
+          "description": "Allowed QQ group IDs (whitelist)"
+        },
+        "adminUsers": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "default": [],
+          "description": "Admin QQ user IDs"
+        },
+        "enableWhitelist": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable whitelist mode"
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "properties": {
+        "commandPrefix": {
+          "type": "string",
+          "default": "/opencode",
+          "description": "Command prefix"
+        },
+        "maxMessageLength": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 10000,
+          "default": 4500,
+          "description": "Maximum message length before splitting"
+        },
+        "splitMessage": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable message splitting"
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "properties": {
+        "onComplete": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify on session completion"
+        },
+        "onError": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify on session error"
+        },
+        "onTool": {
+          "type": "boolean",
+          "default": false,
+          "description": "Notify on tool execution"
+        }
+      }
+    }
+  }
+}
