@@ -23,32 +23,22 @@ export class QQMessageHandler {
 
   async initialize(): Promise<void> {
     await this.modelManager.initialize()
-    
+
     // 如果配置中有首选模型，尝试使用它
     if (this.config.opencode.preferredModel) {
       const preferredModel = await this.modelManager.getModelByName(this.config.opencode.preferredModel)
       if (preferredModel) {
         this.modelManager.setCurrentModel(preferredModel)
-        console.log(`✅ [DEBUG] 使用首选模型: ${preferredModel.name}`)
-      } else {
-        console.warn(`⚠️ [DEBUG] 首选模型 ${this.config.opencode.preferredModel} 不可用`)
       }
     }
   }
 
   async handleQQMessage(event: OneBotEventUnion): Promise<void> {
-    console.log('🔍 [DEBUG] handleQQMessage called, post_type:', event.post_type)
-    
     if (event.post_type !== 'message') {
       return
     }
 
     const messageEvent = event as OneBotMessageEvent
-    console.log('🔍 [DEBUG] Message event received:', {
-      userId: messageEvent.user_id,
-      message: messageEvent.raw_message,
-      messageType: messageEvent.message_type
-    })
 
     // 检查用户权限
     if (!this.allowedUsers.includes(messageEvent.user_id)) {
@@ -59,16 +49,9 @@ export class QQMessageHandler {
     // 避免重复处理
     const messageKey = `${messageEvent.message_id || `${messageEvent.time}-${messageEvent.user_id}`}`
     if (this.processedMessages.has(messageKey)) {
-      console.log('🔍 [DEBUG] Duplicate message ignored:', messageKey)
       return
     }
     this.processedMessages.add(messageKey)
-
-    console.log(`📨 收到 QQ 消息:`, {
-      userId: messageEvent.user_id,
-      message: messageEvent.raw_message,
-      messageType: messageEvent.message_type
-    })
 
     // 保存最近的消息发送者信息，用于AI回复
     this.lastQQUser = messageEvent.user_id
@@ -76,12 +59,6 @@ export class QQMessageHandler {
     if (messageEvent.message_type === 'group') {
       this.lastGroupId = messageEvent.group_id || null
     }
-
-    console.log('🔍 [DEBUG] Last user info saved:', {
-      userId: this.lastQQUser,
-      messageType: this.lastMessageType,
-      groupId: this.lastGroupId
-    })
 
     // 处理消息
     await this.processMessage(messageEvent)
@@ -144,28 +121,19 @@ export class QQMessageHandler {
       const message = event.raw_message?.trim() || ''
       const userId = event.user_id
       const messageType = event.message_type
-      
-      console.log(`🔄 [DEBUG] 正在将 QQ 消息传递给 OpenCode AI...`)
-      console.log(`🔄 [DEBUG] Message content:`, message)
-      console.log(`🔄 [DEBUG] User info:`, { userId, messageType })
-      console.log(`🔄 [DEBUG] 当前会话ID:`, this.currentSessionId)
-      
+
       // 构建传递给 OpenCode 的消息
       const openCodeMessage = `📨 来自 QQ 用户 ${userId} 的${messageType === 'private' ? '私聊' : '群聊'}消息:\n\n${message}`
-      console.log(`🔄 [DEBUG] OpenCode message:`, openCodeMessage)
-      
+
       // 方法1: 如果有活跃会话，直接在现有会话中追加消息
       if (this.currentSessionId) {
         try {
           const currentModel = this.modelManager.getCurrentModel()
           if (!currentModel) {
-            console.log('⚠️ [DEBUG] 没有可用模型')
             await this.sendAck(event)
             return
           }
 
-          console.log(`🔄 [DEBUG] 使用现有会话: ${this.currentSessionId}, 模型: ${currentModel.name}`)
-          
           await this.client.session.promptAsync({
             path: { id: this.currentSessionId },
             body: {
@@ -181,36 +149,30 @@ export class QQMessageHandler {
               ]
             }
           })
-          console.log('✅ [DEBUG] 在现有会话中追加消息成功')
           return
         } catch (sessionError) {
-          console.log('⚠️ [DEBUG] 在现有会话中追加消息失败:', sessionError)
           // 会话可能已失效，重置会话ID
           this.currentSessionId = null
         }
       }
-      
+
       // 方法2: 没有活跃会话或会话失效，创建新会话
       try {
         const currentModel = this.modelManager.getCurrentModel()
         if (!currentModel) {
-          console.log('⚠️ [DEBUG] 没有可用模型')
           await this.sendAck(event)
           return
         }
 
-        console.log(`🔄 [DEBUG] 创建新会话，使用模型: ${currentModel.name}`)
-        
         const newSession = await this.client.session.create({
           body: {
             title: `QQ对话 - 用户${userId}`
           }
         })
-        console.log('✅ [DEBUG] 新会话创建成功:', newSession.data?.id)
-        
+
         if (newSession.data?.id) {
           this.currentSessionId = newSession.data.id
-          
+
           // 在新会话中发送第一条消息
           await this.client.session.promptAsync({
             path: { id: this.currentSessionId },
@@ -227,19 +189,17 @@ export class QQMessageHandler {
               ]
             }
           })
-          console.log('✅ [DEBUG] 在新会话中发送消息成功')
           return
         }
       } catch (createError) {
-        console.log('⚠️ [DEBUG] 创建新会话失败:', createError)
+        // 创建会话失败
       }
-      
+
       // 如果所有方法都失败，发送确认回复
-      console.log('⚠️ [DEBUG] 所有AI传递方法都失败，发送确认回复')
       await this.sendAck(event)
-      
+
     } catch (error) {
-      console.error('❌ [DEBUG] 传递消息到 OpenCode 失败:', error)
+      console.error('❌ 传递消息到 OpenCode 失败:', error)
       // 失败时发送确认回复
       await this.sendAck(event)
     }
@@ -260,8 +220,6 @@ export class QQMessageHandler {
           message: ackMessage
         })
       }
-      
-      console.log('✅ 已发送确认回复')
     } catch (error) {
       console.error('❌ 发送确认回复失败:', error)
     }
