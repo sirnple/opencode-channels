@@ -113,7 +113,7 @@ async function handleAIMessage(
         // 根据AI回复的内容动态判断状态
         if (!hasSentStatus && aiReply.length > 0) {
           // 发送简短的状态提示
-          const statusMessage = '🤖'
+          const statusMessage = '🤖 正在处理中...'
           try {
             if (lastUser.messageType === 'private') {
               await adapter.sendPrivateMessage({
