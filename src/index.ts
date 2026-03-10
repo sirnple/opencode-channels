@@ -36,24 +36,23 @@ async function handleAIMessage(
 
         // 根据AI回复的内容动态判断状态
         if (!hasSentStatus && aiReply.length > 0) {
-          // 统一使用处理中状态
-          const processingMessage = '🤖 AI正在处理中...'
-          
+          // 使用QQ的输入状态而不是发送消息
           try {
             if (lastUser.messageType === 'private') {
-              await adapter.sendPrivateMessage({
+              await adapter.setPrivateInputStatus({
                 user_id: lastUser.userId,
-                message: processingMessage
+                event: 'input'
               })
             } else if (lastUser.messageType === 'group' && lastUser.groupId) {
-              await adapter.sendGroupMessage({
+              await adapter.setGroupInputStatus({
                 group_id: lastUser.groupId,
-                message: processingMessage
+                user_id: lastUser.userId,
+                event: 'input'
               })
             }
             hasSentStatus = true
           } catch (error) {
-            logger.error('Failed to send status update', { error })
+            logger.error('Failed to set input status', { error })
           }
         }
 

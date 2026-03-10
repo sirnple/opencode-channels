@@ -51,6 +51,17 @@ export interface SendGroupMsgParams {
   auto_escape?: boolean
 }
 
+export interface SetInputStatusParams {
+  user_id: number
+  event: 'input' | 'typing'
+}
+
+export interface SetGroupInputStatusParams {
+  group_id: number
+  user_id: number
+  event: 'input' | 'typing'
+}
+
 export interface SendMsgResponse {
   status: 'ok' | 'failed'
   retcode: number

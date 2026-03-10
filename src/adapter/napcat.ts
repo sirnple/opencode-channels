@@ -3,6 +3,8 @@ import type {
   OneBotEventUnion,
   SendPrivateMsgParams,
   SendGroupMsgParams,
+  SetInputStatusParams,
+  SetGroupInputStatusParams,
   SendMsgResponse,
   NapCatConfig
 } from './types.js'
@@ -115,6 +117,14 @@ export class NapCatAdapter {
 
   async sendGroupMessage(params: SendGroupMsgParams): Promise<SendMsgResponse> {
     return this.httpRequest<SendMsgResponse>('/send_group_msg', params)
+  }
+
+  async setPrivateInputStatus(params: SetInputStatusParams): Promise<void> {
+    await this.httpRequest<void>('/set_input_status_private', params)
+  }
+
+  async setGroupInputStatus(params: SetGroupInputStatusParams): Promise<void> {
+    await this.httpRequest<void>('/set_input_status_group', params)
   }
 
   private async httpRequest<T>(path: string, data: any): Promise<T> {
