@@ -139,8 +139,6 @@ export const QQNotifyPlugin: Plugin = async (ctx: PluginInput) => {
   const fileLogger = new FileLogger(logDir, client)
   const logger = fileLogger
 
-  logger.info('Initializing QQ Notify Plugin')
-
   const configManager = new ConfigManager(configPath)
   const config = configManager.load()
 

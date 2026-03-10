@@ -18,12 +18,6 @@ export class FileLogger implements Logger {
     // 创建日志文件（按日期）
     const date = new Date().toISOString().split('T')[0]
     this.logFile = join(this.logDir, `qq-notify-${date}.log`)
-    
-    // 写入日志头部
-    this.writeLog('=== QQ Notify Plugin 日志启动 ===')
-    this.writeLog(`日志文件: ${this.logFile}`)
-    this.writeLog(`启动时间: ${new Date().toLocaleString('zh-CN')}`)
-    this.writeLog('')
   }
 
   private writeLog(message: string): void {
@@ -55,8 +49,7 @@ export class FileLogger implements Logger {
           }
         })
       } catch (error) {
-        // 如果 OpenCode 日志失败，不影响文件日志
-        console.error('[OpenCode Log Error]', error)
+        // 如果 OpenCode 日志失败，静默处理
       }
     }
   }
@@ -66,29 +59,24 @@ export class FileLogger implements Logger {
     this.writeLog(logLine)
     // 异步发送到 OpenCode，不阻塞
     this.logToOpenCode('info', message, extra).catch(() => {})
-    // 同时输出到控制台（方便调试）
-    console.log(logLine)
   }
 
   warn(message: string, extra?: Record<string, any>): void {
     const logLine = this.formatLog('warn', message, extra)
     this.writeLog(logLine)
     this.logToOpenCode('warn', message, extra).catch(() => {})
-    console.warn(logLine)
   }
 
   error(message: string, extra?: Record<string, any>): void {
     const logLine = this.formatLog('error', message, extra)
     this.writeLog(logLine)
     this.logToOpenCode('error', message, extra).catch(() => {})
-    console.error(logLine)
   }
 
   debug(message: string, extra?: Record<string, any>): void {
     const logLine = this.formatLog('debug', message, extra)
     this.writeLog(logLine)
     this.logToOpenCode('debug', message, extra).catch(() => {})
-    console.debug(logLine)
   }
 
   // 获取日志文件路径
