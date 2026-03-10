@@ -12,6 +12,11 @@ export class ModelManager {
   private cacheLoaded = false
   private fallbackModels: ModelInfo[] = [
     {
+      providerID: "zai-coding-plan",
+      modelID: "glm-5",
+      name: "zai-coding-plan/glm-5"
+    },
+    {
       providerID: "anthropic",
       modelID: "claude-3-5-sonnet-20241022",
       name: "anthropic/claude-3-5-sonnet-20241022"
@@ -45,36 +50,12 @@ export class ModelManager {
 
   async initialize(): Promise<void> {
     console.log('🔧 [ModelManager] 初始化模型管理器...')
-    
-    // 尝试从配置获取默认模型，使用5秒超时
-    try {
-      console.log('🔍 [ModelManager] 尝试获取配置...')
-      const startTime = Date.now()
-      
-      const config = await this.withTimeout(this.client.config.get(), 5000, 'config.get()')
-      const elapsed = Date.now() - startTime
-      
-      console.log(`✅ [ModelManager] config.get() 成功 (${elapsed}ms)`)
-      
-      if (config.data?.model) {
-        const [providerID, modelID] = config.data.model.split('/')
-        this.currentModel = {
-          providerID,
-          modelID,
-          name: config.data.model
-        }
-        console.log(`✅ [ModelManager] 使用配置的默认模型: ${this.currentModel.name}`)
-      } else {
-        throw new Error('配置中没有默认模型')
-      }
-    } catch (error) {
-      console.warn(`⚠️ [ModelManager] 获取配置失败: ${error}`)
-      console.log('🔄 [ModelManager] 使用备用默认模型')
-      this.currentModel = this.fallbackModels[0]
-      console.log(`✅ [ModelManager] 使用默认模型: ${this.currentModel.name}`)
-    }
-    
-    console.log('✅ [ModelManager] 模型管理器已就绪')
+
+    // 完全lazy模式：直接使用默认模型，不调用任何API
+    console.log('🔄 [ModelManager] 使用默认模型 (lazy模式)')
+    this.currentModel = this.fallbackModels[0]
+    console.log(`✅ [ModelManager] 使用默认模型: ${this.currentModel.name}`)
+    console.log('✅ [ModelManager] 模型管理器已就绪 (lazy模式，API调用将在需要时进行)')
   }
 
   // 延迟加载模型列表（仅在用户请求时）
@@ -84,16 +65,30 @@ export class ModelManager {
     try {
       console.log('🔍 [ModelManager] 开始延迟加载模型列表...')
       const startTime = Date.now()
-      
-      const response = await this.withTimeout(this.client.provider.list(), 10000, 'provider.list()')
+
+      const response = await this.withTimeout(this.client.provider.list(), 5000, 'provider.list()')
       const elapsed = Date.now() - startTime
-      
+
       console.log(`✅ [ModelManager] provider.list() 成功 (${elapsed}ms)`)
       console.log(`📊 [ModelManager] 响应数据类型: ${typeof response}`)
       console.log(`📊 [ModelManager] 是否有data: ${!!response.data}`)
-      
+
       if (response.data?.all) {
         console.log(`📊 [ModelManager] 找到 ${response.data.all.length} 个providers`)
+        console.log(`📊 [ModelManager] Provider详细信息:`)
+
+        // 先打印所有provider信息
+        response.data.all.forEach((provider, index) => {
+          console.log(`📊 [${index + 1}] Provider: ${provider.id}`)
+          console.log(`    - 名称: ${provider.name || 'N/A'}`)
+          console.log(`    - 模型数量: ${provider.models ? Object.keys(provider.models).length : 0}`)
+          if (provider.models) {
+            // 打印前3个模型作为示例
+            const modelIds = Object.keys(provider.models).slice(0, 3)
+            console.log(`    - 示例模型: ${modelIds.join(', ')}${Object.keys(provider.models).length > 3 ? '...' : ''}`)
+          }
+        })
+
         this.modelsCache = []
 
         for (const provider of response.data.all) {
@@ -129,7 +124,7 @@ export class ModelManager {
       console.log('🔄 [ModelManager] 使用备用模型列表')
       this.modelsCache = [...this.fallbackModels]
       this.cacheLoaded = true
-      
+
       console.log(`✅ [ModelManager] 加载了 ${this.modelsCache.length} 个备用模型`)
       this.modelsCache.forEach((model, index) => {
         console.log(`  ${index + 1}. ${model.name}`)
