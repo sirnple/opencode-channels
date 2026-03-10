@@ -42,7 +42,23 @@ export class QQMessageHandler {
 
     // 检查用户权限
     if (!this.allowedUsers.includes(messageEvent.user_id)) {
-      console.log(`⚠️ 用户 ${messageEvent.user_id} 不在白名单中，忽略消息`)
+      // 向未授权用户发送提示
+      const denyMessage = '⚠️ 你没有权限使用此机器人\n\n请联系管理员添加你的QQ号到白名单'
+      try {
+        if (messageEvent.message_type === 'private') {
+          await this.adapter.sendPrivateMessage({
+            user_id: messageEvent.user_id,
+            message: denyMessage
+          })
+        } else if (messageEvent.message_type === 'group') {
+          await this.adapter.sendGroupMessage({
+            group_id: messageEvent.group_id!,
+            message: denyMessage
+          })
+        }
+      } catch (error) {
+        console.error('发送权限拒绝消息失败:', error)
+      }
       return
     }
 
