@@ -36,35 +36,19 @@ async function handleAIMessage(
 
         // 根据AI回复的内容动态判断状态
         if (!hasSentStatus && aiReply.length > 0) {
-          // 检测当前任务类型
-          const lowerReply = aiReply.toLowerCase()
+          // 统一使用处理中状态
+          const processingMessage = '🤖 AI正在处理中...'
           
-          if (lowerReply.includes('正在') || lowerReply.includes('开始') || lowerReply.includes('let me')) {
-            currentStatus = '🤖 AI正在开始处理...'
-          } else if (lowerReply.includes('分析') || lowerReply.includes('检查') || lowerReply.includes('looking') || lowerReply.includes('check')) {
-            currentStatus = '🔍 AI正在分析...'
-          } else if (lowerReply.includes('搜索') || lowerReply.includes('查找') || lowerReply.includes('search') || lowerReply.includes('find')) {
-            currentStatus = '🔎 AI正在搜索...'
-          } else if (lowerReply.includes('生成') || lowerReply.includes('创建') || lowerReply.includes('写') || lowerReply.includes('generat') || lowerReply.includes('create') || lowerReply.includes('write')) {
-            currentStatus = '✍️ AI正在生成内容...'
-          } else if (lowerReply.includes('计算') || lowerReply.includes('运算') || lowerReply.includes('calculate') || lowerReply.includes('compute')) {
-            currentStatus = '🧮 AI正在计算...'
-          } else if (aiReply.length < 50) {
-            currentStatus = '💭 AI正在思考...'
-          } else {
-            currentStatus = '🤖 AI正在处理...'
-          }
-
           try {
             if (lastUser.messageType === 'private') {
               await adapter.sendPrivateMessage({
                 user_id: lastUser.userId,
-                message: currentStatus
+                message: processingMessage
               })
             } else if (lastUser.messageType === 'group' && lastUser.groupId) {
               await adapter.sendGroupMessage({
                 group_id: lastUser.groupId,
-                message: currentStatus
+                message: processingMessage
               })
             }
             hasSentStatus = true
