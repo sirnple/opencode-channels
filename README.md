@@ -1,15 +1,31 @@
-# OpenCode QQ Notify Plugin
+# OpenCode Channels Plugin
 
-An OpenCode plugin that enables bidirectional communication between OpenCode and QQ via NapCat (OneBot v11).
+An OpenCode plugin that enables multi-channel communication between OpenCode and various messaging platforms (QQ, Telegram, etc.).
 
 ## Features
 
-- **QQ → OpenCode**: Send messages from QQ to OpenCode AI
+- **QQ → OpenCode**: Send messages from QQ to OpenCode AI via NapCat (OneBot v11)
 - **OpenCode → QQ**: Send notifications from OpenCode to QQ users/groups
+- **Rich Media Support**: Send images, @mentions, and other rich content
 - **Event Notifications**: Get notified when tasks complete or errors occur
-- **Custom Tools**: AI can send QQ messages using `qq_send_message` and `qq_send_group` tools
-- **Command System**: Control the plugin via QQ commands
+- **Custom Tools**: AI can send messages using channel-specific tools
+- **Command System**: Control the plugin via platform commands
 - **Permission Management**: Whitelist users/groups and admin controls
+- **Multi-Channel**: Extensible architecture for multiple platforms
+
+## Supported Channels
+
+### QQ (via NapCat)
+- Private messages
+- Group messages  
+- Rich media (images, @mentions, etc.)
+- Commands and permissions
+
+### Planned Channels
+- Telegram
+- Discord
+- Slack
+- WeChat
 
 ## Installation
 
@@ -25,26 +41,30 @@ npm run build
 
 3. Copy to OpenCode plugins directory:
 ```bash
-cp -r dist ~/.opencode/plugins/qq-notify/
-cp config.example.json ~/.opencode/plugins/qq-notify/config.json
+cp -r dist ~/.opencode/plugins/channels/
+cp config.example.json ~/.opencode/plugins/channels/config.json
 ```
 
 ## Configuration
 
-Edit `~/.opencode/plugins/qq-notify/config.json`:
+Edit `config.json`:
 
 ```json
 {
   "napcat": {
-    "websocketUrl": "ws://127.0.0.1:3001",
+    "websocketUrl": "ws://127.0.0.1:3002",
     "httpUrl": "http://127.0.0.1:3000",
-    "accessToken": "your_token_here"
+    "websocketAccessToken": "your_token_here",
+    "httpAccessToken": "your_token_here",
+    "reconnectInterval": 5000,
+    "maxReconnectAttempts": 10
   },
   "qq": {
     "allowedUsers": [123456789],
-    "allowedGroups": [987654321],
-    "adminUsers": [123456789],
     "enableWhitelist": true
+  },
+  "opencode": {
+    "preferredModel": "zai-coding-plan/glm-5"
   }
 }
 ```
@@ -55,12 +75,26 @@ Edit `~/.opencode/plugins/qq-notify/config.json`:
 
 Send these commands in QQ to interact with the plugin:
 
-- `/opencode <message>` - Send message to OpenCode AI
-- `/opencode session <id>` - Switch/create session
-- `/opencode status` - Show connection status
-- `/opencode help` - Show help
-- `/opencode admin reload` - Reload configuration (admin only)
-- `/opencode admin broadcast <msg>` - Broadcast message (admin only)
+- `/help` - Show help information
+- `/status` - Show system status
+- `/models` - Show available models
+- `/models [filter]` - Filter models by keyword
+- `/model [name]` - Switch to specific model
+- `/nextmodel` - Switch to next available model
+- `/debugmodel` - Show current model debug info
+
+### Rich Media Messages
+
+AI can send rich content using special markup:
+
+- `[image:url]` - Send image
+- `[at:qq_number]` - Mention user  
+- `[face:id]` - Send emoji
+
+Example:
+```
+Hello [at:123456789]! Here's your image: [image:https://example.com/photo.jpg]
+```
 
 ### Custom Tools
 
@@ -73,7 +107,7 @@ The AI can use these tools:
 
 - Node.js >= 18.0.0
 - Bun runtime (for OpenCode)
-- NapCat running with WebSocket and HTTP enabled
+- NapCat running with WebSocket and HTTP enabled (for QQ channel)
 - QQ account configured in NapCat
 
 ## Development
@@ -89,11 +123,11 @@ npm run build
 ## Architecture
 
 ```
-QQ App → NapCat → WebSocket → Plugin → OpenCode SDK → AI Response
-                                    ↓
-                           Message Router → Permission Check
-                                    ↓
-                           OpenCode Bridge → QQ Notification
+Messaging Apps → Channel Adapters → Plugin Core → OpenCode SDK → AI Response
+                    ↓                           ↓
+              Protocol Handlers          Message Router
+                    ↓                           ↓
+              Permission System          OpenCode Bridge
 ```
 
 ## License

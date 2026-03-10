@@ -1,7 +1,7 @@
 {
-  "name": "opencode-qq-notify-napcat",
-  "version": "0.1.1773077495371",
-  "description": "OpenCode plugin for QQ notification via NapCat",
+  "name": "opencode-channels",
+  "version": "0.1.0",
+  "description": "OpenCode plugin for multi-channel notifications (QQ, Telegram, etc.)",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -15,7 +15,10 @@
     "plugin",
     "qq",
     "napcat",
-    "notification"
+    "notification",
+    "channels",
+    "telegram",
+    "multi-channel"
   ],
   "author": "",
   "license": "MIT",

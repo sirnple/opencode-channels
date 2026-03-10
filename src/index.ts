@@ -1,11 +1,87 @@
 import type { Plugin } from '@opencode-ai/plugin'
 import type { PluginInput } from '@opencode-ai/plugin'
+import type { MessageSegment } from './adapter/types.js'
 import { join } from 'path'
 import { NapCatAdapter } from './adapter/napcat.js'
 import { ConfigManager } from './config/manager.js'
 import { FileLogger } from './utils/file-logger.js'
 import { QQMessageHandler } from './services/qq-message-handler.js'
 import { createQQTools } from './tools/qq-tools.js'
+
+// 解析AI回复中的富文本标记
+function parseRichTextMessage(aiReply: string): string | MessageSegment[] {
+  const segments: MessageSegment[] = []
+  let currentText = ''
+  let i = 0
+
+  while (i < aiReply.length) {
+    // 检测图片标记 [image:url]
+    if (aiReply.slice(i).startsWith('[image:')) {
+      if (currentText) {
+        segments.push({ type: 'text', data: { text: currentText } })
+        currentText = ''
+      }
+      
+      const endIndex = aiReply.indexOf(']', i)
+      if (endIndex !== -1) {
+        const imageUrl = aiReply.slice(i + 7, endIndex)
+        segments.push({ type: 'image', data: { file: imageUrl } })
+        i = endIndex + 1
+        continue
+      }
+    }
+
+    // 检测@标记 [at:qq号]
+    if (aiReply.slice(i).startsWith('[at:')) {
+      if (currentText) {
+        segments.push({ type: 'text', data: { text: currentText } })
+        currentText = ''
+      }
+      
+      const endIndex = aiReply.indexOf(']', i)
+      if (endIndex !== -1) {
+        const qqId = parseInt(aiReply.slice(i + 4, endIndex))
+        if (!isNaN(qqId)) {
+          segments.push({ type: 'at', data: { qq: qqId } })
+        }
+        i = endIndex + 1
+        continue
+      }
+    }
+
+    // 检测表情标记 [face:id]
+    if (aiReply.slice(i).startsWith('[face:')) {
+      if (currentText) {
+        segments.push({ type: 'text', data: { text: currentText } })
+        currentText = ''
+      }
+      
+      const endIndex = aiReply.indexOf(']', i)
+      if (endIndex !== -1) {
+        const faceId = parseInt(aiReply.slice(i + 6, endIndex))
+        if (!isNaN(faceId)) {
+          segments.push({ type: 'face', data: { id: faceId } })
+        }
+        i = endIndex + 1
+        continue
+      }
+    }
+
+    currentText += aiReply[i]
+    i++
+  }
+
+  if (currentText) {
+    segments.push({ type: 'text', data: { text: currentText } })
+  }
+
+  // 如果只有纯文本，直接返回字符串
+  if (segments.length === 1 && segments[0].type === 'text') {
+    return segments[0].data.text
+  }
+
+  return segments.length > 0 ? segments : aiReply
+}
 
 // 处理AI消息回复的辅助函数
 async function handleAIMessage(
@@ -36,23 +112,23 @@ async function handleAIMessage(
 
         // 根据AI回复的内容动态判断状态
         if (!hasSentStatus && aiReply.length > 0) {
-          // 使用QQ的输入状态而不是发送消息
+          // 发送简短的状态提示
+          const statusMessage = '🤖'
           try {
             if (lastUser.messageType === 'private') {
-              await adapter.setPrivateInputStatus({
+              await adapter.sendPrivateMessage({
                 user_id: lastUser.userId,
-                event: 'input'
+                message: statusMessage
               })
             } else if (lastUser.messageType === 'group' && lastUser.groupId) {
-              await adapter.setGroupInputStatus({
+              await adapter.sendGroupMessage({
                 group_id: lastUser.groupId,
-                user_id: lastUser.userId,
-                event: 'input'
+                message: statusMessage
               })
             }
             hasSentStatus = true
           } catch (error) {
-            logger.error('Failed to set input status', { error })
+            logger.error('Failed to send status', { error })
           }
         }
 
@@ -76,17 +152,29 @@ async function handleAIMessage(
     if (aiReply && shouldSendToQQ) {
       logger.info(`Sending AI reply to QQ user ${lastUser.userId}`)
 
-      const qqMessage = `🤖 OpenCode AI 回复:\n\n${aiReply}`
+      const parsedMessage = parseRichTextMessage(aiReply)
+      const prefix = '🤖 OpenCode AI 回复:\n\n'
+      
+      let finalMessage: string | MessageSegment[]
+      
+      if (typeof parsedMessage === 'string') {
+        finalMessage = prefix + parsedMessage
+      } else {
+        finalMessage = [
+          { type: 'text', data: { text: prefix } },
+          ...parsedMessage
+        ]
+      }
 
       if (lastUser.messageType === 'private') {
         await adapter.sendPrivateMessage({
           user_id: lastUser.userId,
-          message: qqMessage
+          message: finalMessage
         })
       } else if (lastUser.messageType === 'group' && lastUser.groupId) {
         await adapter.sendGroupMessage({
           group_id: lastUser.groupId,
-          message: qqMessage
+          message: finalMessage
         })
       }
 
