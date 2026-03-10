@@ -83,7 +83,8 @@ function parseRichTextMessage(aiReply: string): string | MessageSegment[] {
   return segments.length > 0 ? segments : aiReply
 }
 
-// 处理AI消息回复的辅助函数
+const statusSentMap = new Map<string, boolean>()
+
 async function handleAIMessage(
   event: any,
   messageHandler: QQMessageHandler,
@@ -100,19 +101,16 @@ async function handleAIMessage(
 
     let aiReply = ''
     let shouldSendToQQ = false
-    let hasSentStatus = false
-    let currentStatus = ''
 
-    // 处理 message.part.updated 事件（AI生成回复时触发）
     if (event.type === 'message.part.updated' && event.properties) {
       const part = event.properties.part
 
       if (part && part.type === 'text' && part.text) {
         aiReply = part.text.trim()
 
-        // 根据AI回复的内容动态判断状态
-        if (!hasSentStatus && aiReply.length > 0) {
-          // 发送简短的状态提示
+        const statusKey = `${lastUser.userId}-${lastUser.messageType}-${lastUser.groupId || 'private'}`
+
+        if (!statusSentMap.get(statusKey) && aiReply.length > 0) {
           const statusMessage = '🤖 正在处理中...'
           try {
             if (lastUser.messageType === 'private') {
@@ -126,26 +124,23 @@ async function handleAIMessage(
                 message: statusMessage
               })
             }
-            hasSentStatus = true
+            statusSentMap.set(statusKey, true)
           } catch (error) {
             logger.error('Failed to send status', { error })
           }
         }
 
-        // 检查是否是完整的消息（通过检查part的time字段）
         if (part.time && part.time.end) {
           shouldSendToQQ = true
         }
       }
     }
 
-    // 处理 message.updated 事件（消息完成时触发）
     if (event.type === 'message.updated' && event.properties) {
       const messageInfo = event.properties.info
 
-      // 检查是否是assistant消息且已完成
       if (messageInfo && messageInfo.role === 'assistant' && messageInfo.finish) {
-        // 消息已完成
+        
       }
     }
 
@@ -178,8 +173,10 @@ async function handleAIMessage(
         })
       }
 
-      // 只在发送成功后清除最近用户
       messageHandler.clearLastUser()
+
+      const statusKey = `${lastUser.userId}-${lastUser.messageType}-${lastUser.groupId || 'private'}`
+      statusSentMap.delete(statusKey)
     }
   } catch (error) {
     console.error('❌ AI消息处理异常:', error)
