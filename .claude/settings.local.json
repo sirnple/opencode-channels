@@ -19,7 +19,8 @@
       "Read(C:\\Users\\57864\\.local\\share\\opencode\\log/**)",
       "Bash(cat:*)",
       "Bash(dir:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(mkdir:*)"
     ],
     "deny": [],
     "ask": []

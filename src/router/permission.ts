@@ -1,18 +1,18 @@
 import type { ConfigManager } from '../config/manager.js'
 
 export interface PermissionContext {
-  userId: number
-  groupId?: number
+  userId: string | number
+  groupId?: string | number
   isAdmin: boolean
   isAllowed: boolean
 }
 
 export function checkPermission(
   config: ConfigManager,
-  userId: number,
-  groupId?: number
+  userId: string | number,
+  groupId?: string | number
 ): PermissionContext {
-  const isAdmin = config.isAdmin(userId)
+  const isAdmin = config.isAdmin(String(userId))
   
   if (isAdmin) {
     return {
@@ -24,7 +24,7 @@ export function checkPermission(
   }
 
   if (groupId !== undefined) {
-    const isGroupAllowed = config.isGroupAllowed(groupId)
+    const isGroupAllowed = config.isGroupAllowed(String(groupId))
     return {
       userId,
       groupId,
@@ -33,7 +33,7 @@ export function checkPermission(
     }
   }
 
-  const isUserAllowed = config.isUserAllowed(userId)
+  const isUserAllowed = config.isUserAllowed(String(userId))
   return {
     userId,
     groupId,

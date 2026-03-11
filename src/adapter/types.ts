@@ -78,3 +78,38 @@ export interface NapCatConfig {
   reconnectInterval: number
   maxReconnectAttempts: number
 }
+
+export interface OfficialBotConfig {
+  appId: string
+  appSecret: string
+  sandbox?: boolean
+  type: 'guild' | 'group'
+  reconnectInterval?: number
+  maxReconnectAttempts?: number
+}
+
+export interface QQBotEvent {
+  id: string
+  type: string
+  timestamp: number
+  guild_id?: string
+  channel_id?: string
+  group_id?: string
+  user_id: string
+  data: any
+}
+
+export interface QQBotMessageEvent extends QQBotEvent {
+  type: 'MESSAGE_CREATE'
+  content: string
+  author: {
+    id: string
+    username: string
+    bot?: boolean
+  }
+  guild_id?: string
+  channel_id?: string
+  group_id?: string
+}
+
+export type QQBotEventUnion = QQBotMessageEvent

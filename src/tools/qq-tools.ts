@@ -1,10 +1,10 @@
-import type { NapCatAdapter } from '../adapter/napcat.js'
+import type { QQAdapter } from '../adapter/base.js'
 import type { ConfigManager } from '../config/manager.js'
 import type { Tool } from '../types/opencode.js'
 import type { MessageSegment } from '../adapter/types.js'
 
 export function createQQTools(
-  adapter: NapCatAdapter,
+  adapter: QQAdapter,
   config: ConfigManager
 ): Record<string, Tool> {
   const sendMessageTool: Tool = {
@@ -13,7 +13,7 @@ export function createQQTools(
       type: 'object',
       properties: {
         userId: { 
-          type: 'number',
+          oneOf: [{ type: 'string' }, { type: 'number' }],
           description: 'QQ user ID to send message to'
         },
         message: { 
@@ -59,7 +59,7 @@ export function createQQTools(
         console.log('📤 Sending message content:', typeof messageContent === 'string' ? messageContent : JSON.stringify(messageContent))
         
         await adapter.sendPrivateMessage({
-          user_id: params.userId,
+          user_id: String(params.userId),
           message: messageContent
         })
         
@@ -67,7 +67,7 @@ export function createQQTools(
         
         return { 
           success: true, 
-          userId: params.userId, 
+          userId: String(params.userId), 
           message: params.message,
           segments: params.segments
         }

@@ -1,4 +1,4 @@
-import type { NapCatAdapter } from '../adapter/napcat.js'
+import type { QQAdapter } from '../adapter/base.js'
 import type { ConfigManager } from '../config/manager.js'
 import type { Logger } from '../utils/logger.js'
 import type { OpenCodeClient } from '../types/opencode.js'
@@ -6,7 +6,7 @@ import type { OpenCodeClient } from '../types/opencode.js'
 export class OpenCodeBridge {
   constructor(
     private client: OpenCodeClient,
-    private adapter: NapCatAdapter,
+    private adapter: QQAdapter,
     private config: ConfigManager,
     private logger: Logger
   ) {}
@@ -94,14 +94,14 @@ export class OpenCodeBridge {
     }
   }
 
-  async notifyUser(userId: number, message: string): Promise<void> {
+  async notifyUser(userId: string | number, message: string): Promise<void> {
     await this.adapter.sendPrivateMessage({
       user_id: userId,
       message
     })
   }
 
-  async notifyGroup(groupId: number, message: string): Promise<void> {
+  async notifyGroup(groupId: string | number, message: string): Promise<void> {
     await this.adapter.sendGroupMessage({
       group_id: groupId,
       message

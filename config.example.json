@@ -1,5 +1,8 @@
 {
-  "$schema": "./schema.json",
+  "$schema": "./src/config/schema.json",
+  "adapter": {
+    "type": "napcat"
+  },
   "napcat": {
     "websocketUrl": "ws://127.0.0.1:3001",
     "httpUrl": "http://127.0.0.1:3000",
@@ -7,9 +10,18 @@
     "reconnectInterval": 5000,
     "maxReconnectAttempts": 10
   },
+  "officialBot": {
+    "appId": "",
+    "appSecret": "",
+    "sandbox": false,
+    "type": "guild",
+    "reconnectInterval": 5000,
+    "maxReconnectAttempts": 10
+  },
   "opencode": {
     "defaultSession": null,
-    "sessionPrefix": "qq-notify"
+    "sessionPrefix": "qq-notify",
+    "preferredModel": ""
   },
   "qq": {
     "allowedUsers": [],

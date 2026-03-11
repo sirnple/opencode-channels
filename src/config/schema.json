@@ -1,11 +1,33 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
-  "required": ["napcat", "qq", "message"],
+  "required": ["qq", "message", "adapter"],
   "properties": {
+    "adapter": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["napcat", "official"],
+          "description": "Adapter type: napcat (OneBot) or official (QQ Official Bot)"
+        }
+      }
+    },
     "napcat": {
       "type": "object",
       "required": ["websocketUrl", "httpUrl"],
+      "if": {
+        "properties": {
+          "type": {
+            "const": "napcat"
+          }
+        },
+        "required": ["type"]
+      },
+      "then": {
+        "required": ["websocketUrl", "httpUrl"]
+      },
       "properties": {
         "websocketUrl": {
           "type": "string",
@@ -36,6 +58,54 @@
         }
       }
     },
+    "officialBot": {
+      "type": "object",
+      "if": {
+        "properties": {
+          "type": {
+            "const": "official"
+          }
+        },
+        "required": ["type"]
+      },
+      "then": {
+        "required": ["appId", "appSecret"]
+      },
+      "properties": {
+        "appId": {
+          "type": "string",
+          "description": "QQ Official Bot AppID"
+        },
+        "appSecret": {
+          "type": "string",
+          "description": "QQ Official Bot AppSecret"
+        },
+        "sandbox": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use sandbox environment"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["guild", "group"],
+          "default": "guild",
+          "description": "Bot type: guild (频道) or group (群)"
+        },
+        "reconnectInterval": {
+          "type": "number",
+          "minimum": 1000,
+          "default": 5000,
+          "description": "Base reconnection interval in milliseconds"
+        },
+        "maxReconnectAttempts": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10,
+          "description": "Maximum reconnection attempts"
+        }
+      }
+    },
     "opencode": {
       "type": "object",
       "properties": {
@@ -47,6 +117,10 @@
           "type": "string",
           "default": "qq-notify",
           "description": "Prefix for QQ session IDs"
+        },
+        "preferredModel": {
+          "type": "string",
+          "description": "Preferred AI model name"
         }
       }
     },
@@ -57,7 +131,7 @@
         "allowedUsers": {
           "type": "array",
           "items": {
-            "type": "number"
+            "type": "string"
           },
           "default": [],
           "description": "Allowed QQ user IDs (whitelist)"
@@ -65,7 +139,7 @@
         "allowedGroups": {
           "type": "array",
           "items": {
-            "type": "number"
+            "type": "string"
           },
           "default": [],
           "description": "Allowed QQ group IDs (whitelist)"
@@ -73,7 +147,7 @@
         "adminUsers": {
           "type": "array",
           "items": {
-            "type": "number"
+            "type": "string"
           },
           "default": [],
           "description": "Admin QQ user IDs"

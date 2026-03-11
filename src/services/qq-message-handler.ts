@@ -1,20 +1,20 @@
 import type { OneBotEventUnion, OneBotMessageEvent } from '../adapter/types.js'
-import type { NapCatAdapter } from '../adapter/napcat.js'
+import type { QQAdapter } from '../adapter/base.js'
 import type { PluginInput } from '@opencode-ai/plugin'
 import type { PluginConfig } from '../config/manager.js'
 import { ModelManager } from './model-manager.js'
 
 export class QQMessageHandler {
   private processedMessages = new Set<string>()
-  private lastQQUser: number | null = null
+  private lastQQUser: string | number | null = null
   private lastMessageType: 'private' | 'group' | null = null
-  private lastGroupId: number | null = null
+  private lastGroupId: string | number | null = null
   private currentSessionId: string | null = null
   private modelManager: ModelManager
 
   constructor(
-    private adapter: NapCatAdapter,
-    private allowedUsers: number[],
+    private adapter: QQAdapter,
+    private allowedUsers: string[],
     private client: PluginInput['client'],
     private config: PluginConfig
   ) {
@@ -41,7 +41,7 @@ export class QQMessageHandler {
     const messageEvent = event as OneBotMessageEvent
 
     // 检查用户权限
-    if (!this.allowedUsers.includes(messageEvent.user_id)) {
+    if (!this.allowedUsers.includes(String(messageEvent.user_id))) {
       // 向未授权用户发送提示
       const denyMessage = '⚠️ 你没有权限使用此机器人\n\n请联系管理员添加你的QQ号到白名单'
       try {
@@ -241,7 +241,7 @@ export class QQMessageHandler {
     }
   }
 
-  getLastUser(): { userId: number | null, messageType: 'private' | 'group' | null, groupId: number | null } {
+  getLastUser(): { userId: string | number | null, messageType: 'private' | 'group' | null, groupId: string | number | null } {
     return {
       userId: this.lastQQUser,
       messageType: this.lastMessageType,

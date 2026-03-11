@@ -16,6 +16,7 @@ export class NapCatAdapter {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private reconnectAttempts = 0
   private eventHandlers: EventHandler[] = []
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null
 
   constructor(private config: NapCatConfig) {}
 
@@ -32,6 +33,7 @@ export class NapCatAdapter {
         this.ws.on('open', () => {
           this.log('info', 'WebSocket connected successfully')
           this.reconnectAttempts = 0
+          this.startHeartbeat()
           resolve()
         })
 
@@ -52,6 +54,7 @@ export class NapCatAdapter {
 
         this.ws.on('close', () => {
           this.log('warn', 'WebSocket connection closed, scheduling reconnect...')
+          this.stopHeartbeat()
           this.scheduleReconnect()
         })
 
@@ -69,6 +72,7 @@ export class NapCatAdapter {
   }
 
   disconnect(): void {
+    this.stopHeartbeat()
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer)
       this.reconnectTimer = null
@@ -154,5 +158,24 @@ export class NapCatAdapter {
   private log(level: 'info' | 'warn' | 'error' | 'debug', message: string): void {
     const timestamp = new Date().toISOString()
     console.log(`[${timestamp}] [NapCatAdapter] [${level.toUpperCase()}] ${message}`)
+  }
+
+  private startHeartbeat(): void {
+    this.stopHeartbeat()
+    this.heartbeatTimer = setInterval(() => {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.ping()
+        this.log('debug', 'Heartbeat ping sent')
+      }
+    }, 30000)
+    this.log('info', 'Heartbeat started (30s interval)')
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeatTimer) {
+      clearInterval(this.heartbeatTimer)
+      this.heartbeatTimer = null
+      this.log('info', 'Heartbeat stopped')
+    }
   }
 }

@@ -1,8 +1,10 @@
 import type { Plugin } from '@opencode-ai/plugin'
 import type { PluginInput } from '@opencode-ai/plugin'
 import type { MessageSegment } from './adapter/types.js'
+import type { QQAdapter } from './adapter/base.js'
 import { join } from 'path'
 import { NapCatAdapter } from './adapter/napcat.js'
+import { OfficialBotAdapter } from './adapter/official-bot.js'
 import { ConfigManager } from './config/manager.js'
 import { FileLogger } from './utils/file-logger.js'
 import { QQMessageHandler } from './services/qq-message-handler.js'
@@ -88,7 +90,7 @@ const statusSentMap = new Map<string, boolean>()
 async function handleAIMessage(
   event: any,
   messageHandler: QQMessageHandler,
-  adapter: NapCatAdapter,
+  adapter: QQAdapter,
   logger: FileLogger
 ) {
   try {
@@ -210,7 +212,16 @@ export const QQNotifyPlugin: Plugin = async (ctx: PluginInput) => {
   const configManager = new ConfigManager(configPath)
   const config = configManager.load()
 
-  const adapter = new NapCatAdapter(config.napcat)
+  // 根据配置选择适配器
+  let adapter: QQAdapter
+  if (config.adapter.type === 'official') {
+    adapter = new OfficialBotAdapter(config.officialBot!)
+    logger.info('Using Official QQ Bot adapter')
+  } else {
+    adapter = new NapCatAdapter(config.napcat!)
+    logger.info('Using NapCat adapter')
+  }
+
   const messageHandler = new QQMessageHandler(adapter, config.qq.allowedUsers, client, config)
 
   // 初始化模型管理器
